@@ -1,0 +1,241 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>WhatsApp Chatbot</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+        body { background-color: #e5ddd5; display: flex; justify-content: center; align-items: center; height: 100vh; }
+        .chat-container { width: 400px; height: 600px; background: #fff; display: flex; flex-direction: column; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .chat-header { background: #075e54; color: white; padding: 15px; font-size: 18px; font-weight: bold; }
+        .chat-messages { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; background: #efeae2; }
+        .message { margin-bottom: 10px; padding: 8px 12px; border-radius: 8px; max-width: 75%; word-wrap: break-word; }
+        .user-msg { background: #dcf8c6; align-self: flex-end; }
+        .bot-msg { background: #fff; align-self: flex-start; border: 1px solid #ddd; }
+        .chat-input-area { display: flex; padding: 10px; background: #f0f0f0; }
+        .chat-input { flex: 1; padding: 10px; border: none; border-radius: 20px; outline: none; padding-left: 15px; }
+        .send-btn { background: #075e54; color: white; border: none; padding: 10px 15px; margin-left: 5px; border-radius: 50%; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="chat-container">
+    <div class="chat-header" style="display: flex; justify-content: space-between; align-items: center;">
+    <span>WhatsApp Bot 🟢</span>
+    <button onclick="clearChat()" style="background: none; border: none; color: white; cursor: pointer; font-size: 16px;">🗑️ Clear</button>
+</div>
+    <div class="chat-messages" id="chatBox"></div>
+    <div class="chat-input-area">
+        <input type="text" id="msgInput" class="chat-input" placeholder="Type a message...">
+        <button onclick="sendMessage()" class="send-btn">➔</button>
+    </div>
+</div>
+
+<script>
+    const wsUrl = "ws://" + window.location.host + "/ws/chat";
+    const ws = new WebSocket(wsUrl);
+    const chatBox = document.getElementById("chatBox");
+    const msgInput = document.getElementById("msgInput");
+
+    // Message ko screen par render karne ka common function
+    function appendMessage(sender, text) {
+        const msgDiv = document.createElement("div");
+        msgDiv.classList.add("message");
+        if (sender === "user") {
+            msgDiv.classList.add("user-msg");
+        } else {
+            msgDiv.classList.add("bot-msg");
+        }
+        msgDiv.innerText = text;
+        chatBox.appendChild(msgDiv);
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    // Jab backend se data aaye (Chahe history ho ya naya reply)
+    ws.onmessage = function(event) {
+        const data = JSON.parse(event.data);
+        appendMessage(data.sender, data.text);
+    };
+
+    function sendMessage() {
+        const text = msgInput.value.trim();
+        if (text !== "") {
+            // Screen par user ka message dikhao
+            appendMessage("user", text);
+            
+            // Backend ko message bhejo
+            ws.send(text);
+            
+            msgInput.value = "";
+        }
+    }
+
+    msgInput.addEventListener("keypress", function(event) {
+        if (event.key === "Enter") {
+            sendMessage();
+        }
+    });
+
+    async function clearChat() {
+    if (confirm("Kya aap sach me saari chat delete karna chahte hain?")) {
+        const response = await fetch("/clear-chat", { method: "POST" });
+        const data = await response.json();
+        if (data.status === "success") {
+            chatBox.innerHTML = ""; // Screen se bhi chats gayab kar do
+            alert("Chat cleared!");
+        } else {
+            alert("Kuch galti hui, chat clear nahi ho payi.");
+        }
+    }
+}
+</script>
+
+</body>
+</html> -->
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern AI Chatbot</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background: #f4f6f9; display: flex; justify-content: center; align-items: center; height: 100vh; }
+        
+        /* Premium Login Screen */
+        .login-container { width: 380px; padding: 40px 30px; background: white; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); text-align: center; }
+        .login-container h2 { color: #1e293b; margin-bottom: 8px; font-size: 24px; font-weight: 600; }
+        .login-container p { color: #64748b; font-size: 14px; margin-bottom: 25px; }
+        .login-input { width: 100%; padding: 14px; margin-bottom: 20px; border: 1px solid #e2e8f0; border-radius: 8px; outline: none; font-size: 15px; transition: 0.3s; }
+        .login-input:focus { border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1); }
+        .login-btn { width: 100%; padding: 14px; background: #4f46e5; color: white; border: none; border-radius: 8px; font-weight: 600; font-size: 15px; cursor: pointer; transition: 0.2s; }
+        .login-btn:hover { background: #4338ca; }
+        
+        /* Modern Chat Layout */
+        .chat-container { width: 420px; height: 650px; background: #ffffff; display: none; flex-direction: column; border-radius: 16px; box-shadow: 0 12px 30px rgba(0,0,0,0.08); overflow: hidden; }
+        
+        /* Professional Top Bar */
+        .chat-header { background: #1e293b; color: white; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; }
+        .chat-header-info { display: flex; flex-direction: column; }
+        .chat-title { font-size: 16px; font-weight: 600; letter-spacing: 0.5px; }
+        .chat-status { font-size: 12px; color: #38bdf8; margin-top: 2px; }
+        
+        /* Elegant Clear Button */
+        .clear-btn { background: #ef4444; color: white; border: none; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 500; transition: 0.2s; display: flex; align-items: center; gap: 5px; }
+        .clear-btn:hover { background: #dc2626; }
+        
+        /* Premium Chat Area Background & Bubble Colors */
+        .chat-messages { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; background: #f8fafc; gap: 12px; }
+        .message { padding: 12px 16px; border-radius: 12px; max-width: 80%; font-size: 14px; line-height: 1.5; word-wrap: break-word; box-shadow: 0 1px 2px rgba(0,0,0,0.02); }
+        
+        /* User Text: Deep Indigo / Soft White text */
+        .user-msg { background: #4f46e5; color: white; align-self: flex-end; border-bottom-right-radius: 2px; }
+        
+        /* Bot Text: Premium Light Gray / Dark Slate text */
+        .bot-msg { background: #f1f5f9; color: #0f172a; align-self: flex-start; border-bottom-left-radius: 2px; border: 1px solid #e2e8f0; }
+        
+        /* Clean Input Box Area */
+        .chat-input-area { display: flex; padding: 15px 20px; background: #ffffff; border-top: 1px solid #e2e8f0; gap: 10px; align-items: center; }
+        .chat-input { flex: 1; padding: 12px 16px; border: 1px solid #e2e8f0; border-radius: 24px; outline: none; font-size: 14px; background: #f8fafc; transition: 0.2s; }
+        .chat-input:focus { border-color: #4f46e5; background: #fff; }
+        .send-btn { background: #4f46e5; color: white; border: none; width: 42px; height: 42px; border-radius: 50%; cursor: pointer; display: flex; justify-content: center; align-items: center; font-size: 16px; transition: 0.2s; flex-shrink: 0; }
+        .send-btn:hover { background: #4338ca; transform: scale(1.05); }
+    </style>
+</head>
+<body>
+
+<div class="login-container" id="loginScreen">
+    <h2>Welcome Back</h2>
+    <p>Please enter your name to start the session</p>
+    <input type="text" id="usernameInput" class="login-input" placeholder="Your Name...">
+    <button onclick="startChat()" class="login-btn">Launch Chatbot</button>
+</div>
+
+<div class="chat-container" id="chatScreen">
+    <div class="chat-header">
+        <div class="chat-header-info">
+            <span class="chat-title">Chat Bot</span>
+            <span class="chat-status" id="chatUserStatus">Connecting...</span>
+        </div>
+        <button onclick="clearChat()" class="clear-btn">🗑️ Delete All</button>
+    </div>
+    <div class="chat-messages" id="chatBox"></div>
+    <div class="chat-input-area">
+        <input type="text" id="msgInput" class="chat-input" placeholder="Type a message...">
+        <button onclick="sendMessage()" class="send-btn">➔</button>
+    </div>
+</div>
+
+<script>
+    let ws;
+    let currentUser = "";
+    const chatBox = document.getElementById("chatBox");
+    const msgInput = document.getElementById("msgInput");
+
+    function startChat() {
+        const username = document.getElementById("usernameInput").value.trim();
+        if (username === "") {
+            alert("Name is required to initiate chat.");
+            return;
+        }
+        
+        currentUser = username;
+        document.getElementById("loginScreen").style.display = "none";
+        document.getElementById("chatScreen").style.display = "flex";
+        document.getElementById("chatUserStatus").innerText = "Active Session: " + username;
+
+        const protocol = window.location.protocol === "https:" ? "wss://" : "ws://";
+        const wsUrl = protocol + window.location.host + "/ws/chat/" + encodeURIComponent(currentUser);
+        
+        ws = new WebSocket(wsUrl);
+
+        ws.onmessage = function(event) {
+            const data = JSON.parse(event.data);
+            appendMessage(data.sender, data.text);
+        };
+    }
+
+    function appendMessage(sender, text) {
+        const msgDiv = document.createElement("div");
+        msgDiv.classList.add("message");
+        if (sender === "user") {
+            msgDiv.classList.add("user-msg");
+        } else {
+            msgDiv.classList.add("bot-msg");
+        }
+        msgDiv.innerText = text;
+        chatBox.appendChild(msgDiv);
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function sendMessage() {
+        const text = msgInput.value.trim();
+        if (text !== "" && ws) {
+            appendMessage("user", text);
+            ws.send(text);
+            msgInput.value = "";
+        }
+    }
+
+    async function clearChat() {
+        // Pop-up text changed completely to Professional English
+        if (confirm("Are you sure you want to delete all chat history and media for this session? This action cannot be undone.")) {
+            const response = await fetch("/clear-chat/" + encodeURIComponent(currentUser), { method: "POST" });
+            const data = await response.json();
+            if (data.status === "success") {
+                chatBox.innerHTML = "";
+                alert("All chat history deleted successfully.");
+            }
+        }
+    }
+
+    msgInput.addEventListener("keypress", function(event) {
+        if (event.key === "Enter") { sendMessage(); }
+    });
+</script>
+
+</body>
+</html>
